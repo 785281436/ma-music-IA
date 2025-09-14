@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Musicale Deezer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>MusicApp</h1>
+            </div>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Rechercher une chanson, artiste ou album...">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <ul>
+                        <li class="nav-item active" data-section="home">
+                            <i class="fas fa-home"></i>
+                            <span>Accueil</span>
+                        </li>
+                        <li class="nav-item" data-section="search">
+                            <i class="fas fa-search"></i>
+                            <span>Recherche</span>
+                        </li>
+                        <li class="nav-item" data-section="playlist">
+                            <i class="fas fa-list"></i>
+                            <span>Ma Playlist</span>
+                        </li>
+                        <li class="nav-item" data-section="favorites">
+                            <i class="fas fa-heart"></i>
+                            <span>Favoris</span>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content">
+                <!-- Home Section -->
+                <div id="home" class="section active">
+                    <h2>Découvrez la musique</h2>
+                    <div class="featured-content">
+                        <div class="featured-albums">
+                            <h3>Albums populaires</h3>
+                            <div id="featuredAlbums" class="albums-grid"></div>
+                        </div>
+                        <div class="featured-artists">
+                            <h3>Artistes tendance</h3>
+                            <div id="featuredArtists" class="artists-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Section -->
+                <div id="search" class="section">
+                    <h2>Résultats de recherche</h2>
+                    <div id="searchResults" class="search-results">
+                        <div class="search-tabs">
+                            <button class="tab-btn active" data-tab="tracks">Chansons</button>
+                            <button class="tab-btn" data-tab="artists">Artistes</button>
+                            <button class="tab-btn" data-tab="albums">Albums</button>
+                        </div>
+                        <div id="tracks" class="tab-content active"></div>
+                        <div id="artists" class="tab-content"></div>
+                        <div id="albums" class="tab-content"></div>
+                    </div>
+                </div>
+
+                <!-- Playlist Section -->
+                <div id="playlist" class="section">
+                    <h2>Ma Playlist</h2>
+                    <div id="playlistContent" class="playlist-content">
+                        <p class="empty-state">Aucune chanson dans votre playlist</p>
+                    </div>
+                </div>
+
+                <!-- Favorites Section -->
+                <div id="favorites" class="section">
+                    <h2>Mes Favoris</h2>
+                    <div id="favoritesContent" class="favorites-content">
+                        <p class="empty-state">Aucun favori pour le moment</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Player -->
+        <div class="player" id="player">
+            <div class="player-info">
+                <div class="track-image">
+                    <img id="trackImage" src="" alt="Track">
+                </div>
+                <div class="track-details">
+                    <h4 id="trackTitle">Aucune chanson sélectionnée</h4>
+                    <p id="trackArtist">-</p>
+                </div>
+            </div>
+            
+            <div class="player-controls">
+                <button id="prevBtn" class="control-btn"><i class="fas fa-step-backward"></i></button>
+                <button id="playPauseBtn" class="control-btn play-btn"><i class="fas fa-play"></i></button>
+                <button id="nextBtn" class="control-btn"><i class="fas fa-step-forward"></i></button>
+            </div>
+            
+            <div class="player-progress">
+                <span id="currentTime">0:00</span>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <span id="duration">0:00</span>
+            </div>
+            
+            <div class="player-volume">
+                <i class="fas fa-volume-up"></i>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50">
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

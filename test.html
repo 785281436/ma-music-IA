@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Application Musicale Deezer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #5a6fd8;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test de l'Application Musicale Deezer</h1>
+    
+    <div class="test-section">
+        <h2>Test de Connectivité</h2>
+        <button class="test-button" onclick="testConnectivity()">Tester la connectivité API</button>
+        <div id="connectivityResult" class="test-result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test des Proxies CORS</h2>
+        <button class="test-button" onclick="testCORSProxies()">Tester tous les proxies</button>
+        <div id="corsResult" class="test-result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test de Recherche</h2>
+        <input type="text" id="searchTestInput" placeholder="Tapez un nom d'artiste..." style="padding: 10px; width: 300px; margin-right: 10px;">
+        <button class="test-button" onclick="testSearch()">Tester la recherche</button>
+        <div id="searchResult" class="test-result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test des Fonctionnalités</h2>
+        <button class="test-button" onclick="testLocalStorage()">Tester le stockage local</button>
+        <button class="test-button" onclick="testAudio()">Tester l'audio</button>
+        <div id="featuresResult" class="test-result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Instructions</h2>
+        <p>1. Cliquez sur "Tester la connectivité API" pour vérifier si l'API Deezer est accessible</p>
+        <p>2. Testez les proxies CORS pour voir lequel fonctionne</p>
+        <p>3. Essayez une recherche avec un nom d'artiste populaire</p>
+        <p>4. Vérifiez que le stockage local et l'audio fonctionnent</p>
+        <p><strong>Note :</strong> Si tous les tests échouent, l'application utilisera du contenu de démonstration.</p>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        async function testConnectivity() {
+            const resultDiv = document.getElementById('connectivityResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="info">Test en cours...</div>';
+            
+            try {
+                const isConnected = await testConnectivity();
+                if (isConnected) {
+                    resultDiv.innerHTML = '<div class="success">✅ Connectivité API réussie !</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Impossible de se connecter à l\'API Deezer</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+
+        async function testCORSProxies() {
+            const resultDiv = document.getElementById('corsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="info">Test des proxies en cours...</div>';
+            
+            let results = [];
+            
+            for (let i = 0; i < AppConfig.corsProxies.length; i++) {
+                const proxy = AppConfig.corsProxies[i];
+                try {
+                    const response = await fetch(proxy + encodeURIComponent(AppConfig.deezerApiUrl + '/chart/0/albums?limit=1'));
+                    if (response.ok) {
+                        results.push(`✅ ${proxy} - Fonctionne`);
+                    } else {
+                        results.push(`❌ ${proxy} - Erreur ${response.status}`);
+                    }
+                } catch (error) {
+                    results.push(`❌ ${proxy} - ${error.message}`);
+                }
+            }
+            
+            resultDiv.innerHTML = results.map(result => `<div class="${result.includes('✅') ? 'success' : 'error'}">${result}</div>`).join('');
+        }
+
+        async function testSearch() {
+            const query = document.getElementById('searchTestInput').value.trim();
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!query) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<div class="error">Veuillez entrer un terme de recherche</div>';
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="info">Recherche en cours...</div>';
+            
+            try {
+                // Tester les trois types de recherche
+                const [tracksResponse, artistsResponse, albumsResponse] = await Promise.all([
+                    fetchWithCORS(`${AppConfig.deezerApiUrl}/search?q=${encodeURIComponent(query)}&limit=3`),
+                    fetchWithCORS(`${AppConfig.deezerApiUrl}/search/artist?q=${encodeURIComponent(query)}&limit=3`),
+                    fetchWithCORS(`${AppConfig.deezerApiUrl}/search/album?q=${encodeURIComponent(query)}&limit=3`)
+                ]);
+
+                const tracksData = await tracksResponse.json();
+                const artistsData = await artistsResponse.json();
+                const albumsData = await albumsResponse.json();
+
+                let results = [];
+                
+                // Tester les chansons
+                if (tracksData.data && tracksData.data.length > 0) {
+                    const tracks = tracksData.data.slice(0, 2);
+                    const trackList = tracks.map(track => 
+                        `<div>🎵 ${track.title} - ${track.artist.name}</div>`
+                    ).join('');
+                    results.push(`<div class="success">✅ Chansons trouvées:<br>${trackList}</div>`);
+                } else {
+                    results.push('<div class="error">❌ Aucune chanson trouvée</div>');
+                }
+
+                // Tester les artistes
+                if (artistsData.data && artistsData.data.length > 0) {
+                    const artists = artistsData.data.slice(0, 2);
+                    const artistList = artists.map(artist => 
+                        `<div>👤 ${artist.name} (${artist.nb_fan || 0} fans)</div>`
+                    ).join('');
+                    results.push(`<div class="success">✅ Artistes trouvés:<br>${artistList}</div>`);
+                } else {
+                    results.push('<div class="error">❌ Aucun artiste trouvé</div>');
+                }
+
+                // Tester les albums
+                if (albumsData.data && albumsData.data.length > 0) {
+                    const albums = albumsData.data.slice(0, 2);
+                    const albumList = albums.map(album => 
+                        `<div>💿 ${album.title} - ${album.artist.name}</div>`
+                    ).join('');
+                    results.push(`<div class="success">✅ Albums trouvés:<br>${albumList}</div>`);
+                } else {
+                    results.push('<div class="error">❌ Aucun album trouvé</div>');
+                }
+
+                resultDiv.innerHTML = results.join('<br>');
+
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur de recherche: ${error.message}</div>`;
+            }
+        }
+
+        function testLocalStorage() {
+            const resultDiv = document.getElementById('featuresResult');
+            resultDiv.style.display = 'block';
+            
+            try {
+                localStorage.setItem('test', 'test-value');
+                const value = localStorage.getItem('test');
+                localStorage.removeItem('test');
+                
+                if (value === 'test-value') {
+                    resultDiv.innerHTML = '<div class="success">✅ Stockage local fonctionne</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Problème avec le stockage local</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Stockage local non disponible: ${error.message}</div>`;
+            }
+        }
+
+        function testAudio() {
+            const resultDiv = document.getElementById('featuresResult');
+            resultDiv.style.display = 'block';
+            
+            try {
+                const audio = new Audio();
+                if (audio.canPlayType('audio/mpeg')) {
+                    resultDiv.innerHTML = '<div class="success">✅ Support audio MP3 détecté</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Support audio MP3 non disponible</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur audio: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
